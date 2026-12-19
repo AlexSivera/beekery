@@ -11,7 +11,7 @@ Todas salen de `assets/photos/source/` (fotos del cliente, tomadas de beekery.es
 | coca.webp | Vitrina · Cocas | recorte de fondo_carta.png (cliente) | Real | Repetir la foto entera, sin recortar y en vertical |
 | tiramisu.webp | Vitrina · Tartas | recorte de fondo_carta.png (cliente) | Real | Repetir completa (en el original la corta el borde) |
 | barra.webp | Vitrina · Pan | recorte de fondo_carta.png (cliente) | Real | Buena miga; a futuro, la barra entera en vertical |
-| obrador.webp | Los Van Beek | foto_1.jpg (cliente, 407×477) | Real, baja resolución | **Prioridad en la sesión de fotos**: retrato de Raquel y su hermano en el obrador, vertical, con luz de mañana |
+| obrador.webp | Los Van Beek | foto_1.jpg (cliente, 407×477), ampliada ×4 con Real-ESRGAN a 1628×1908 | Real, ampliada con IA (provisional) | **Prioridad en la sesión de fotos**: retrato de Raquel y su hermano en el obrador, vertical, con luz de mañana |
 | croissant.webp | Vitrina · Bollería | Unsplash, foto VzUE5RtCuBA de personalgraphic.com. https://unsplash.com/photos/VzUE5RtCuBA | **Provisional (stock)**. Licencia Unsplash, gratuita | Sustituir por el cruasán o un roll de Beekery fotografiado igual que el resto: en estudio, sobre blanco y con luz lateral |
 
 | st-harina.webp | La madrugada | Unsplash SEb14_nBjc4, Maite Paternain | **Provisional (stock)**, Licencia Unsplash | Sustituir por harina espolvoreada en el obrador de Beekery |
@@ -32,7 +32,7 @@ Faltan: bollería (cruasán, rolls, napolitana), una coca entera vista desde arr
 | `assets/v3/hogaza-disc.webp` | Hero (disco de la hogaza) | Recorte circular de `hero-hogaza.webp`, foto real de su web, volteada | Real | Sustituir por una cenital de una hogaza recién salida, sobre fondo oscuro, a 1600 px o más, para recortarla limpia |
 | `assets/v3/card-pan.webp` | Tarjeta «Pan» | Recorte vertical de `assets/img/hogaza.jpg`, foto real de su web | Real | Hogaza y barra cortadas, mostrando la miga, en vertical |
 | `assets/v3/card-semi.webp` | Tarjeta «Semifríos» | Recorte de `photos/source/foto_2.jpg`, foto real de su web | Real | Semifrío de vitrina en vertical, más cerrado |
-| `assets/v2/obrador.webp` | Banda «Hermanos», en blanco y negro | Foto real de su web (407 px) | Real, pero de baja resolución | Retrato de Raquel y Luis en el obrador, en vertical y a 1600 px o más |
+| `assets/v2/obrador.webp` | Banda «Hermanos», en blanco y negro | Foto real de su web (407 px), ampliada ×4 con Real-ESRGAN (modelo `realesrgan-x4plus`) a 1628×1908 | Real, ampliada con IA: bordes nítidos, piel algo lisa, texto del paquete ilegible. Pendiente del visto bueno de Raquel y Luis | Retrato de Raquel y Luis en el obrador, en vertical y a 1600 px o más |
 
 En las bandas y las tarjetas de la v3 también se reutilizan imágenes de la v2, documentadas arriba: `st-masa`, `st-harina`, `st-bollos`, `st-miga`, `st-hogaza-manos`, `croissant`, `coca`, `tiramisu`, `montgo-m` y `semifrio-tall`.
 
@@ -51,7 +51,7 @@ Fuente: fotos subidas por la propietaria a la ficha de Google Maps «Beekery Obr
 | `assets/v3/step-obrador.webp` | Madrugada, paso «El obrador» | El obrador con sus hornos (sustituye a `st-harina`, de stock) |
 | `assets/v3/band-tarta.webp` | Banda «Encargos» | Tarta de pistacho y frutos rojos con medallón (sustituye al semifrío con fondo gris) |
 
-Siguen siendo de stock `st-bollos` (formado a mano) y `st-miga` (la miga), y `obrador.webp` (los hermanos) sigue siendo de baja resolución.
+Siguen siendo de stock `st-bollos` (formado a mano) y `st-miga` (la miga), y `obrador.webp` (los hermanos) es una ampliación con IA de una foto de 407 px, provisional hasta tener el original o una foto nueva.
 
 **Descartadas a propósito:** las fotos de 2023 de la ficha «Obrador Beekery». Son de la antigua cafetería del Passeig del Saladar, no del obrador de Madrigueres, que abrió el 3 de noviembre de 2026.
 
