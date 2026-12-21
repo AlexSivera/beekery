@@ -920,3 +920,80 @@ a.map-pin:hover .map-here.is-right, a.map-pin:focus-visible .map-here.is-right {
 a.map-pin .map-here small::after { content: " ↗"; }
 a.map-pin:focus-visible { outline: none; }
 a.map-pin:focus-visible .map-here { outline: 2px solid var(--cafe); outline-offset: 3px; }
+
+/* =========================================================
+   v3-9 · Legibilidad
+   La Bodoni afina mucho los perfiles según crece el eje «opsz»: por debajo
+   de ~50px, en pantallas 1x, quedaban en menos de un píxel. Aquí los textos
+   pequeños usan el corte de texto (opsz 6-11) y algo más de peso.
+   ========================================================= */
+body::after { opacity: .04; }
+
+/* Texto pequeño: hasta ~32px */
+.nav-links a, .hero-tag-text, .hoy-week button, .hoy-list li,
+.carta-tabs button, .items li, .chain li, .chain span,
+.facts strong, .band-panel .review p, .band-panel .band-quote, .band-panel .band-note,
+.field input, .field select, .field textarea,
+.visita-extra .tgtg h3, .footer-motto, .footer h2,
+.map-street, .map-other, .map-here { font-variation-settings: "opsz" 6; font-weight: 500; }
+.nav-links a, .hoy-week button, .carta-tabs button, .map-street, .map-other, .map-here { font-weight: 600; }
+
+/* Titulares medianos */
+.hero-sub, .card-name, .obr h3 { font-variation-settings: "opsz" 11; font-weight: 500; }
+.sheet nav a, .hoy-day { font-variation-settings: "opsz" 18; font-weight: 500; }
+.carta-title { font-variation-settings: "opsz" 16; }
+.duo .caps, .band-word, .hero-name, .obr-n { font-variation-settings: "opsz" 28; }
+
+.hoy-week button { font-size: .92rem; letter-spacing: .08em; border-color: rgba(43,26,16,.38); }
+.hoy-list li { border-top-color: rgba(43,26,16,.24); }
+.hoy-list li::before { background: var(--caramelo); }
+.hoy-when { font-size: .8rem; letter-spacing: .16em; }
+.chain span { font-size: 1.05rem; }
+
+/* Etiquetas en mayúsculas que se quedaban en 9-11px */
+.hero-tag-label, .obr-kicker, .tgtg-kicker, .field > span, .steps span, .review footer, .card-meta { font-size: .75rem; letter-spacing: .14em; }
+.card-meta { opacity: 1; }
+.field small { font-size: .8rem; opacity: 1; }
+.items b { font-size: .66rem; letter-spacing: .08em; }
+.map-chip { font-size: clamp(.62rem, .95vw, .7rem); letter-spacing: .08em; }
+.map-street { font-size: clamp(.76rem, 1.1vw, .88rem); }
+.map-here small { font-size: .64rem; letter-spacing: .1em; }
+.map-credit { font-size: .66rem; }
+
+/* Color: lo que iba justo de contraste */
+:root { --azul: #33667A; }
+.vitrina .duo .script { color: var(--cafe); }
+.obr-n { color: var(--miel); }
+.obr-amp span { color: var(--caramelo); }
+.chain span, .tgtg-kicker { color: #F3D79A; }
+.band-panel p, .visita-extra .tgtg p:not(.tgtg-kicker) { color: rgba(246,239,226,.97); opacity: 1; }
+.band-panel .band-script { color: #F0CF8A; }
+.band-panel .order-hint { opacity: 1; }
+.field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,.8); }
+
+@media (max-width: 860px) {
+  .hoy-week button { font-size: .8rem; letter-spacing: 0; }
+  .card-meta { font-size: .66rem; letter-spacing: .08em; }
+  .steps span { font-size: .72rem; letter-spacing: .1em; }
+  .map-street { font-size: .74rem; }
+}
+@media (max-width: 1600px) {
+  .map-here small { display: none; }
+}
+@media (max-width: 1024px) {
+  .chain { grid-template-columns: 1fr 1fr; }
+  .chain li { padding-bottom: .5rem; }
+  .visita-extra .tgtg .link { justify-self: start; }
+}
+.band-word { text-shadow: 0 2px 22px rgba(23,17,13,.38); }
+/* En el teléfono los días van sin contorno: el texto rozaba el borde */
+@media (max-width: 480px) {
+  .hoy-board { padding-left: 1rem; padding-right: 1rem; }
+  .hoy-week { gap: 0; }
+  .hoy-week button { border-color: transparent; }
+}
+@media (max-width: 380px) {
+  .hoy-week button { font-size: .72rem; }
+  .card-name { font-size: 1.2rem; }
+  .map-chip { font-size: .54rem; letter-spacing: .04em; }
+}
