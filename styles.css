@@ -997,3 +997,27 @@ body::after { opacity: .04; }
   .card-name { font-size: 1.2rem; }
   .map-chip { font-size: .54rem; letter-spacing: .04em; }
 }
+
+/* v3-10 · La carta en el móvil: las seis categorías a la vista, sin arrastrar */
+@media (max-width: 860px) {
+  .carta-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; overflow: visible; border-bottom: 0; margin-bottom: 1.6rem; }
+  .carta-tabs button {
+    display: grid; place-items: center; min-width: 0; min-height: 2.9rem; margin: 0; padding: .4rem .2rem;
+    border: 1px solid rgba(43,26,16,.3);
+    font-size: .84rem; letter-spacing: .04em;
+  }
+  .carta-tabs button[aria-selected="true"] { background: var(--cafe); border-color: var(--cafe); color: var(--crema); }
+}
+@media (max-width: 560px) {
+  .carta { padding-left: 1.15rem; padding-right: 1.15rem; }
+  .carta-tabs button { font-size: 1rem; letter-spacing: 0; text-transform: none; }
+}
+@media (max-width: 370px) {
+  .carta-tabs { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 371px) and (max-width: 420px) {
+  .carta-tabs { gap: .4rem; }
+  .carta-tabs button { font-size: .92rem; }
+}
+/* «clip» en vez de «hidden»: la sección no puede desplazarse de lado al enfocar o saltar a un ancla */
+.hero, .vitrina, .band, .visita { overflow: clip; }
