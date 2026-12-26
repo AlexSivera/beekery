@@ -260,11 +260,20 @@
 
     form.elements.fecha.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
 
+    // Días de cierre según el horario de lib/manifest.js (null = cerrado)
+    function closedDay() {
+      var v = form.elements.fecha.value;
+      if (!v || v < form.elements.fecha.min || !data.hours) return "";
+      var day = new Date(v + "T12:00:00").getDay();
+      if (data.hours[day]) return "";
+      return data.dayNames[day] + (day === 0 || day === 6 ? "s" : "");
+    }
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var ok = true;
+      var ok = true, closed = markClosed();
       ["fecha", "obrador", "nombre"].forEach(function (name) {
-        var el = form.elements[name], field = el.closest(".field"), bad = !el.value.trim();
+        var el = form.elements[name], field = el.closest(".field"), bad = !el.value.trim() || (name === "fecha" && !!closed);
         field.classList.toggle("is-invalid", bad);
         el.setAttribute("aria-invalid", bad ? "true" : "false");
         if (bad && ok) { el.focus(); ok = false; }
@@ -287,6 +296,17 @@
     $$("input, select", form).forEach(function (el) {
       el.addEventListener("input", function () { el.closest(".field").classList.remove("is-invalid"); el.removeAttribute("aria-invalid"); });
     });
+    // Avisa al elegir el día, sin esperar a enviar
+    function markClosed() {
+      var el = form.elements.fecha, field = el.closest(".field"), closed = closedDay();
+      if (closed) {
+        $("span", field).setAttribute("data-error", "los " + closed + " cerramos");
+        field.classList.add("is-invalid");
+        el.setAttribute("aria-invalid", "true");
+      } else $("span", field).removeAttribute("data-error");
+      return closed;
+    }
+    form.elements.fecha.addEventListener("input", markClosed);
   }
 
   /* ---------- Apariciones ---------- */
