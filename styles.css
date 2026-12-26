@@ -814,12 +814,12 @@ strong { font-weight: 700; }
 .obr-map:hover iframe { filter: none; }
 
 /* El «&» que une los dos obradores */
-.obr-amp { position: relative; display: flex; align-items: center; justify-content: center; }
-.obr-amp::before { content: ""; position: absolute; top: 6%; bottom: 6%; left: 50%; width: 1px; background: var(--kraft-line); }
+/* La línea va en dos trozos, uno a cada lado del «&»: sin fondo que tape, no se ve recuadro sobre la sombra */
+.obr-amp { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 0; }
+.obr-amp::before, .obr-amp::after { content: ""; flex: 1; width: 1px; background: var(--kraft-line); }
 .obr-amp span {
-  position: relative; padding: .4rem 0;
+  padding: .4rem 0;
   font-size: clamp(3.6rem, 6vw, 5.6rem); line-height: 1; color: var(--oro);
-  background: var(--crema);
 }
 
 /* Franja de abajo: Too Good To Go, Glovo y WhatsApp */
@@ -836,8 +836,8 @@ strong { font-weight: 700; }
 }
 @media (max-width: 860px) {
   .obradores { grid-template-columns: 1fr; }
-  .obr-amp { height: 5.5rem; }
-  .obr-amp::before { top: 50%; bottom: auto; left: 8%; right: 8%; width: auto; height: 1px; }
+  .obr-amp { flex-direction: row; height: 5.5rem; padding: 0 8%; }
+  .obr-amp::before, .obr-amp::after { width: auto; height: 1px; }
   .obr-amp span { padding: 0 .9rem; font-size: 4.2rem; }
   .obr { margin: 0 -.25rem; }
   .obr-actions .btn { flex: 1 1 100%; }
