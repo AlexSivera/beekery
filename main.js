@@ -17,31 +17,53 @@
     var map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
     try {
       var parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/Madrid", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
+        timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
       }).formatToParts(new Date());
       var get = function (t) { return (parts.filter(function (p) { return p.type === t; })[0] || {}).value; };
-      return { day: map[get("weekday")], hour: (parseInt(get("hour"), 10) % 24) + parseInt(get("minute"), 10) / 60 };
+      return { date: get("year") + "-" + get("month") + "-" + get("day"), day: map[get("weekday")], hour: (parseInt(get("hour"), 10) % 24) + parseInt(get("minute"), 10) / 60 };
     } catch (_) {
       var d = new Date();
-      return { day: d.getDay(), hour: d.getHours() + d.getMinutes() / 60 };
+      return { date: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), day: d.getDay(), hour: d.getHours() + d.getMinutes() / 60 };
     }
   }
   function fmt(h) { var hh = Math.floor(h), mm = Math.round((h - hh) * 60); return hh + ":" + (mm < 10 ? "0" : "") + mm; }
-  function nextOpen(from) {
-    for (var i = 1; i <= 7; i++) { var d = (from + i) % 7; if (data.hours && data.hours[d]) return { day: d, offset: i }; }
+  // Horario de una fecha concreta: primero los días especiales, luego la semana normal
+  function special(date) { return data.especiales && date in data.especiales; }
+  function hoursOn(date, week) {
+    return special(date) ? data.especiales[date] : (week || data.hours || {})[new Date(date + "T12:00:00Z").getUTCDay()];
+  }
+  function dateIn(offset) {
+    var d = new Date(NOW.date + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + offset);
+    return d.toISOString().slice(0, 10);
+  }
+  // Próximo día abierto. bake = solo días en los que además hay pan en la agenda
+  function nextOpen(week, bake) {
+    for (var i = 1; i <= 45; i++) {
+      var h = hoursOn(dateIn(i), week), d = (NOW.day + i) % 7;
+      if (h && (!bake || (data.agenda && data.agenda[d]))) return { day: d, offset: i, hours: h };
+    }
     return null;
+  }
+  function openLabel(n) {
+    var day = n.offset === 1 ? "mañana" : "el " + data.dayNames[n.day];
+    // A más de una semana vista, el día solo no basta: «el martes 19 de enero»
+    if (n.offset > 6) day += " " + new Date(dateIn(n.offset) + "T12:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: "UTC" });
+    return day + " a las " + fmt(n.hours[0]);
   }
 
   var NOW = madridNow();
-  var OPEN_TODAY = !!(data.hours && data.hours[NOW.day]);
-  var CLOSED_FOR_TODAY = !OPEN_TODAY || NOW.hour >= data.hours[NOW.day][1];
+  var TODAY = hoursOn(NOW.date);
+  var CLOSED_FOR_TODAY = !TODAY || NOW.hour >= TODAY[1];
   // Día de horno que mostramos por defecto: hoy si aún abre hoy, si no el siguiente
   var FOCUS = (function () {
-    if (!CLOSED_FOR_TODAY) return { day: NOW.day, offset: 0 };
-    return nextOpen(NOW.day) || { day: NOW.day, offset: 0 };
+    if (!CLOSED_FOR_TODAY && data.agenda && data.agenda[NOW.day]) return { day: NOW.day, offset: 0 };
+    return nextOpen(null, true) || { day: NOW.day, offset: 0 };
   })();
 
   function whenLabel(day) {
+    // Si esta semana ese día está cerrado por fiestas, hablamos del día en general
+    if (data.hours[day] && !hoursOn(dateIn((day - NOW.day + 7) % 7))) return "Los " + data.dayNames[day] + (day % 6 ? "" : "s");
     if (day === NOW.day) return "Hoy";
     if (day === (NOW.day + 1) % 7) return "Mañana";
     return "El " + data.dayNames[day];
@@ -51,7 +73,7 @@
   function initStatus() {
     var el = $("[data-status]"), txt = $("[data-status-text]");
     if (!el || !txt || !data.hours) return;
-    var today = data.hours[NOW.day], msg;
+    var today = TODAY, msg;
     if (today && NOW.hour >= today[0] && NOW.hour < today[1]) {
       el.classList.add("is-open");
       msg = "Abierto · hasta las " + fmt(today[1]);
@@ -59,8 +81,8 @@
       el.classList.add("is-closed");
       if (today && NOW.hour < today[0]) msg = "Abrimos hoy a las " + fmt(today[0]);
       else {
-        var n = nextOpen(NOW.day);
-        if (n) msg = "Cerrado · abrimos " + (n.offset === 1 ? "mañana" : "el " + data.dayNames[n.day]) + " a las " + fmt(data.hours[n.day][0]);
+        var n = nextOpen();
+        if (n) msg = "Cerrado · abrimos " + openLabel(n);
       }
     }
     if (msg) txt.textContent = msg;
@@ -68,24 +90,24 @@
 
   /* ---------- Dos obradores: estado y fila de hoy en cada uno ---------- */
   function initSedes() {
+    var aviso = $("[data-aviso]");
+    if (aviso && data.aviso && NOW.date <= data.aviso.hasta) { aviso.textContent = data.aviso.texto; aviso.hidden = false; }
     if (!data.sedes) return;
     $$("[data-sede]").forEach(function (card) {
       var hours = data.sedes[card.getAttribute("data-sede")];
       var st = $("[data-sede-status]", card);
       if (!hours || !st) return;
-      var today = hours[NOW.day], open = !!(today && NOW.hour >= today[0] && NOW.hour < today[1]), msg;
+      var today = hoursOn(NOW.date, hours), open = !!(today && NOW.hour >= today[0] && NOW.hour < today[1]), msg;
       if (open) msg = "Abierto ahora · hasta las " + fmt(today[1]);
       else if (today && NOW.hour < today[0]) msg = "Cerrado · abre hoy a las " + fmt(today[0]);
       else {
-        for (var i = 1; i <= 7; i++) {
-          var d = (NOW.day + i) % 7;
-          if (hours[d]) { msg = "Cerrado · abre " + (i === 1 ? "mañana" : "el " + data.dayNames[d]) + " a las " + fmt(hours[d][0]); break; }
-        }
+        var n = nextOpen(hours);
+        if (n) msg = "Cerrado · abre " + openLabel(n);
       }
       card.classList.toggle("is-open", open);
       st.classList.add(open ? "is-open" : "is-closed");
       if (msg) $("span", st).textContent = msg;
-      $$("[data-days]", card).forEach(function (row) {
+      if (!special(NOW.date)) $$("[data-days]", card).forEach(function (row) {
         if ((" " + row.getAttribute("data-days") + " ").indexOf(" " + NOW.day + " ") > -1) row.classList.add("is-today");
       });
     });
@@ -105,7 +127,9 @@
         dayEl.textContent = cap(data.dayNames[day]);
         list.innerHTML = "";
         list.classList.toggle("is-rest", !breads);
-        (breads || ["Los lunes el horno descansa. Nos vemos el martes a las 8:00."]).forEach(function (b) {
+        (breads || [hoursOn(dateIn((day - NOW.day + 7) % 7))
+          ? "Este lunes abrimos por fiestas. Pregúntanos qué pan sale."
+          : "Los lunes el horno descansa. Nos vemos el martes a las 8:00."]).forEach(function (b) {
           var li = document.createElement("li"); li.textContent = b; list.appendChild(li);
         });
         if (wa) {
@@ -151,7 +175,8 @@
     // Franja del hero
     var hl = $("[data-hero-today-label]"), hlist = $("[data-hero-today-list]");
     if (hl && hlist && data.agenda[FOCUS.day]) {
-      hl.textContent = whenLabel(FOCUS.day) + " en el horno · " + data.dayNames[FOCUS.day];
+      var w = whenLabel(FOCUS.day);
+      hl.textContent = w + " en el horno" + (/^Los/.test(w) ? "" : " · " + data.dayNames[FOCUS.day]);
       hlist.textContent = data.agenda[FOCUS.day].join(" · ");
     }
 
@@ -229,9 +254,52 @@
   function initOrder() {
     var form = $("[data-order]");
     if (!form || !data.whatsapp) return;
-    var t = new Date();
     var list = $("[data-order-lines]", form), add = $("[data-order-add]", form);
     var blank = $("[data-order-line]", list).cloneNode(true);
+
+    /* Tipos de encargo: salen de los optgroup del HTML. Con JS se elige primero
+       el tipo y luego el producto; sin JS queda la lista entera agrupada. */
+    var GROUPS = $$("optgroup", blank);
+    function groupOf(line) { return GROUPS[$('[name="tipo"]', line).selectedIndex]; }
+    function product(line) { var s = $('[name="producto"]', line); return s.options[s.selectedIndex]; }
+    function setGroup(line, i) {
+      var g = GROUPS[i], sel = $('[name="producto"]', line), qty = $('[name="cantidad"]', line), free = g.hasAttribute("data-libre");
+      $('[name="tipo"]', line).selectedIndex = i;
+      sel.innerHTML = g.innerHTML;
+      $("[data-order-cual]", line).hidden = free;
+      $("[data-order-cuantas]", line).hidden = free;
+      $("[data-order-cuantas] > span", line).textContent = cap(g.getAttribute("data-unidad") || "");
+      qty.value = g.getAttribute("data-inicio") || 1;
+      syncDays();
+    }
+    function setupLine(line, i) {
+      var tipo = $('[name="tipo"]', line);
+      GROUPS.forEach(function (g) { tipo.add(new Option(g.label)); });
+      $("[data-order-tipo]", line).hidden = false;
+      setGroup(line, i);
+    }
+    // Panes con día de horno: lo dice bajo la línea y avisa si no cuadra con la fecha
+    function bakeDays(line) {
+      var d = product(line).getAttribute("data-dias");
+      return d ? d.split(" ").map(Number) : null;
+    }
+    function dayList(days) {
+      var n = days.map(function (d) { return data.dayNames[d] + (d % 6 ? "" : "s"); });
+      return "los " + (n.length > 1 ? n.slice(0, -1).join(", ") + " y " + n[n.length - 1] : n[0]);
+    }
+    function syncDays() {
+      var v = form.elements.fecha.value, day = v ? new Date(v + "T12:00:00").getDay() : -1, free = false;
+      getLines().forEach(function (line) {
+        var p = $("[data-order-dias]", line), days = bakeDays(line), miss = !!days && day >= 0 && days.indexOf(day) < 0;
+        if (groupOf(line).hasAttribute("data-libre")) free = true;
+        p.hidden = !days;
+        p.classList.toggle("is-miss", miss);
+        p.textContent = days ? "Sale del horno " + dayList(days) + (miss ? ". Cambia el día o elige otro pan." : ".") : "";
+      });
+      $("[data-order-opcional]", form).textContent = free ? "(cuéntanos qué necesitas)" : "(opcional)";
+      form.elements.notas.required = free;
+      if (!free) form.elements.notas.closest(".field").classList.remove("is-invalid");
+    }
     function getLines() { return $$("[data-order-line]", list); }
     // La × solo aparece cuando hay más de una línea: el pedido nunca queda vacío
     function syncLines() {
@@ -240,40 +308,53 @@
     }
     add.hidden = false;
     add.addEventListener("click", function () {
-      var used = getLines().map(function (line) { return $("select", line).value; });
-      var line = blank.cloneNode(true), sel = $("select", line);
-      // Propone el primer producto que aún no está en el pedido
+      var all = getLines(), used = all.map(function (line) { return product(line).value; });
+      var line = blank.cloneNode(true);
+      list.appendChild(line);
+      // Mismo tipo que la última línea, con el primer producto que aún no está
+      setupLine(line, GROUPS.indexOf(groupOf(all[all.length - 1])));
+      var sel = $('[name="producto"]', line);
       for (var i = 0; i < sel.options.length; i++) {
         if (used.indexOf(sel.options[i].value) < 0) { sel.selectedIndex = i; break; }
       }
-      list.appendChild(line);
+      syncDays();
       syncLines();
-      sel.focus();
+      $('[name="tipo"]', line).focus();
     });
     list.addEventListener("click", function (e) {
       var del = e.target.closest("[data-order-del]");
       if (!del) return;
       list.removeChild(del.closest("[data-order-line]"));
       syncLines();
+      syncDays();
       add.focus();
     });
+    list.addEventListener("change", function (e) {
+      var line = e.target.closest("[data-order-line]");
+      if (e.target.name === "tipo") setGroup(line, e.target.selectedIndex);
+      else if (e.target.name === "producto") syncDays();
+    });
+    setupLine(getLines()[0], 0);
 
-    form.elements.fecha.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+    form.elements.fecha.min = NOW.date;
 
-    // Días de cierre según el horario de lib/manifest.js (null = cerrado)
+    // Días de cierre según lib/manifest.js: los de cada semana y los especiales
     function closedDay() {
       var v = form.elements.fecha.value;
       if (!v || v < form.elements.fecha.min || !data.hours) return "";
+      if (hoursOn(v)) return "";
+      if (special(v)) return "ese día cerramos";
       var day = new Date(v + "T12:00:00").getDay();
-      if (data.hours[day]) return "";
-      return data.dayNames[day] + (day === 0 || day === 6 ? "s" : "");
+      return "los " + data.dayNames[day] + (day % 6 ? "" : "s") + " cerramos";
     }
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var ok = true, closed = markClosed();
-      ["fecha", "obrador", "nombre"].forEach(function (name) {
-        var el = form.elements[name], field = el.closest(".field"), bad = !el.value.trim() || (name === "fecha" && !!closed);
+      var miss = $(".order-dias.is-miss", form);
+      if (miss) { $('[name="producto"]', miss.closest("[data-order-line]")).focus(); ok = false; }
+      ["fecha", "obrador", "nombre", "notas"].forEach(function (name) {
+        var el = form.elements[name], field = el.closest(".field"), bad = (el.required && !el.value.trim()) || (name === "fecha" && !!closed);
         field.classList.toggle("is-invalid", bad);
         el.setAttribute("aria-invalid", bad ? "true" : "false");
         if (bad && ok) { el.focus(); ok = false; }
@@ -286,27 +367,29 @@
         "Hola Beekery, soy " + f.nombre.value.trim() + ". Me gustaría encargar:"
       ];
       getLines().forEach(function (line) {
-        lines.push("• " + $("select", line).value + " · " + ($("input", line).value || "?") + " raciones");
+        var g = groupOf(line), n = $('[name="cantidad"]', line).value || "?", u = g.getAttribute("data-unidad");
+        if (g.hasAttribute("data-libre")) lines.push("• Otra cosa (la explico en las notas)");
+        else lines.push("• " + product(line).value + " · " + n + " " + (n === "1" ? (u === "raciones" ? "ración" : "unidad") : u));
       });
       lines.push("• Recogida: " + f.obrador.value + ", el " + fecha);
       if (f.notas.value.trim()) lines.push("• Notas: " + f.notas.value.trim());
       lines.push("¡Gracias!");
       window.open("https://wa.me/" + data.whatsapp + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
     });
-    $$("input, select", form).forEach(function (el) {
+    $$("input, select, textarea", form).forEach(function (el) {
       el.addEventListener("input", function () { el.closest(".field").classList.remove("is-invalid"); el.removeAttribute("aria-invalid"); });
     });
     // Avisa al elegir el día, sin esperar a enviar
     function markClosed() {
       var el = form.elements.fecha, field = el.closest(".field"), closed = closedDay();
       if (closed) {
-        $("span", field).setAttribute("data-error", "los " + closed + " cerramos");
+        $("span", field).setAttribute("data-error", closed);
         field.classList.add("is-invalid");
         el.setAttribute("aria-invalid", "true");
       } else $("span", field).removeAttribute("data-error");
       return closed;
     }
-    form.elements.fecha.addEventListener("input", markClosed);
+    form.elements.fecha.addEventListener("input", function () { markClosed(); syncDays(); });
   }
 
   /* ---------- Apariciones ---------- */
