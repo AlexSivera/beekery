@@ -532,18 +532,25 @@ strong { font-weight: 700; }
 .field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,.55); }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-bottom-color: var(--oro); }
 .field input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
-.field.is-invalid input, .field.is-invalid select { border-bottom-color: #FFB4A0; }
+.field.is-invalid input, .field.is-invalid select, .field.is-invalid textarea { border-bottom-color: #FFB4A0; }
 .field.is-invalid > span::after { content: " · obligatorio"; color: #FFD2C4; }
 .field.is-invalid > span[data-error]::after { content: " · " attr(data-error); }
 /* Líneas del pedido: producto + raciones, con × para quitarlas */
 .order-lines { display: grid; gap: .5rem; }
-.order-line { display: flex; align-items: end; gap: 1.2rem; }
-.order-line .field:first-child { flex: 1; min-width: 0; }
-.order-line .field:nth-child(2) { flex: 0 0 6.2rem; }
+.order-line { display: grid; grid-template-columns: minmax(0, 1fr) 3.4rem 2.75rem; align-items: end; gap: 1.1rem .4rem; }
+.order-tipo { grid-area: 1 / 1 / auto / 3; }
+.order-line:only-child .order-tipo { grid-column-end: -1; }
+.order-cual { grid-column: 1; padding-right: .8rem; }
+.order-cuantas { grid-column: 2 / -1; }
+.order-line .field[hidden], .order-dias[hidden] { display: none; }
+.order-line + .order-line { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed rgba(255,255,255,.45); row-gap: .3rem; }
+.band-panel .order-dias { grid-column: 1 / -1; margin: -.3rem 0 .2rem; font-size: .95rem; line-height: 1.4; }
+.order-line + .order-line .order-dias { margin-top: .4rem; }
+.band-panel .order-dias.is-miss { color: #FFD2C4; font-weight: 700; }
 .order-line select { text-overflow: ellipsis; }
 .order-line + .order-line .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .order-del {
-  flex: 0 0 2.75rem; height: 3.1rem; margin-left: -.7rem; padding: 0;
+  grid-area: 1 / 3; height: 3.1rem; padding: 0;
   border: 0; background: transparent; color: #fff; cursor: pointer;
   font: 400 1.6rem/1 var(--f-body);
 }
@@ -555,10 +562,6 @@ strong { font-weight: 700; }
 }
 .order-add:hover { color: var(--oro); }
 .order-del[hidden], .order-add[hidden] { display: none; }
-@media (max-width: 600px) {
-  .order-line { gap: .8rem; }
-  .order-line .field:nth-child(2) { flex-basis: 5rem; }
-}
 .order .btn { margin-top: .6rem; }
 .band-panel .order-hint { grid-column: 1 / -1; font-size: .88rem; margin: 0; opacity: .8; }
 
@@ -1055,3 +1058,6 @@ body::after { opacity: .04; }
 @media (min-width: 861px) {
   #hermanos .band-photo::after { content: ""; position: absolute; inset: 62% 0 0; background: linear-gradient(180deg, rgba(40,22,12,0), rgba(40,22,12,.72) 60%); pointer-events: none; }
 }
+
+/* Aviso de horario de fiestas (texto en lib/manifest.js) */
+.visita-aviso { max-width: 46rem; margin: -2.2rem 0 3rem; padding: 1rem 1.2rem; background: var(--papel); border-left: 3px solid var(--miel); font-weight: 600; line-height: 1.5; }

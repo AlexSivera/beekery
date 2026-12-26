@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Mrs+Saint+Delafield&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=v3-13" />
+  <link rel="stylesheet" href="styles.css?v=v3-14" />
   <link rel="preload" as="image" href="assets/v3/pan-tabla.webp" />
 
   <script type="application/ld+json">
@@ -131,7 +131,7 @@
         <p class="hero-text">Trigo antiguo de la Marina Alta, <strong>fermentaciones largas</strong> y un pan distinto cada día. Ahora, en <strong>dos obradores</strong>.</p>
         <div class="hero-ctas">
           <a class="btn btn-oro" href="#hoy">Qué sale hoy del horno</a>
-          <a class="btn btn-ghost" href="#encargos">Encargar una tarta</a>
+          <a class="btn btn-ghost" href="#encargos">Hacer un encargo</a>
         </div>
       </div>
 
@@ -388,26 +388,107 @@
         <img src="assets/v3/band-tarta.webp" alt="Tarta de pistacho y frutos rojos de Beekery, con su medallón con la B" width="800" height="1067" loading="lazy" />
       </figure>
       <div class="band-panel">
-        <p class="vert" aria-hidden="true">Tartas · celebraciones · pan para eventos</p>
-        <p class="script band-script">tu tarta, por encargo</p>
-        <p class="band-lede">Dinos qué te apetece y para cuándo, y te confirmamos por WhatsApp.</p>
+        <p class="vert" aria-hidden="true">Tartas · cocas · pan · desayunos · temporada</p>
+        <p class="script band-script">del pan a la tarta</p>
+        <p class="band-lede">Tartas, cocas, pan, desayunos o lo que toque en cada temporada. Dinos qué quieres y para cuándo, y te confirmamos por WhatsApp.</p>
 
         <form class="order" data-order novalidate>
           <div class="order-lines field-full" data-order-lines>
             <div class="order-line" data-order-line>
-              <label class="field">
-                <span>¿Qué te apetece?</span>
+              <label class="field order-tipo" data-order-tipo hidden>
+                <span>¿Qué quieres encargar?</span>
+                <select name="tipo"></select>
+              </label>
+              <label class="field order-cual" data-order-cual>
+                <span>¿Cuál?</span>
                 <select name="producto">
-                  <option>Tarta de queso</option><option>Tiramisú</option><option>Selva negra</option><option>Carrot cake</option>
-                  <option>Fresas, mascarpone y pistacho</option><option>Todo chocolate</option><option>Lemon pie</option>
-                  <option>Tarta de nuez</option><option>Semifrío (a elegir)</option><option>Tarta de boda o celebración</option><option>Pan para un evento</option><option>Otra cosa (te lo cuento)</option>
+                  <!-- Cada optgroup es un tipo de encargo. data-dias: días de horno (0 = domingo), igual que la agenda de lib/manifest.js -->
+                  <optgroup label="Tarta o semifrío" data-unidad="raciones" data-inicio="8">
+                    <option>Tarta de queso</option>
+                    <option>Tiramisú</option>
+                    <option>Selva negra</option>
+                    <option>Carrot cake</option>
+                    <option>Fresas, mascarpone y pistacho</option>
+                    <option>Frambuesa</option>
+                    <option>Vainilla y almendra</option>
+                    <option>Avellanas y frutas del bosque</option>
+                    <option>Milhojas</option>
+                    <option>Lemon pie</option>
+                    <option>Chocolate y caramelo</option>
+                    <option>Todo chocolate</option>
+                    <option>Tarta Oreo</option>
+                    <option>Tarta de nuez</option>
+                    <option>Semifrío (a elegir)</option>
+                    <option>Tarta a tu gusto (bizcocho y relleno)</option>
+                    <option>Tarta decorada o de fondant</option>
+                    <option>Tarta de boda</option>
+                  </optgroup>
+                  <optgroup label="Cocas y empanadillas" data-unidad="unidades">
+                    <option>Coca de verduras al horno</option>
+                    <option>Coca de espinacas y queso de cabra</option>
+                    <option>Coca de lomo adobado</option>
+                    <option>Coca de guisantes con jamón</option>
+                    <option>Coca de atún con tomate</option>
+                    <option>Coca de anchoas</option>
+                    <option>Coca de aceite y hierbas</option>
+                    <option>Coca de higos y mascarpone</option>
+                    <option>Coca gigante (relleno a elegir)</option>
+                    <option>Empanadilla de carne tex-mex</option>
+                    <option>Empanadilla de morcilla</option>
+                    <option>Empanadilla de atún</option>
+                    <option>Empanadilla de queso crema y jamón york</option>
+                    <option>Empanadilla gigante (relleno a elegir)</option>
+                  </optgroup>
+                  <optgroup label="Pan" data-unidad="unidades">
+                    <option>Pan de trigo blanco</option>
+                    <option>Pan integral de trigo</option>
+                    <option data-dias="2 5 6 0">Pan de Blat de la Marina</option>
+                    <option data-dias="4">Blat de la Marina con espelta</option>
+                    <option data-dias="5 0">Pan de espelta</option>
+                    <option data-dias="3 6">Pan de espelta integral</option>
+                    <option data-dias="2 4 6">Pan multicereal</option>
+                    <option data-dias="3">Pan de centeno</option>
+                    <option data-dias="4">Pan de trigo sarraceno</option>
+                    <option data-dias="2">Pan inglés integral</option>
+                    <option data-dias="3 5 0">Chapata</option>
+                    <option data-dias="5">Brioche en molde</option>
+                    <option data-dias="6">Creación Beekery</option>
+                    <option data-dias="0">Gran trenza de brioche rellena</option>
+                    <option>Pan para un evento</option>
+                  </optgroup>
+                  <optgroup label="Desayuno y bollería" data-unidad="unidades">
+                    <option>Desayuno para 2</option>
+                    <option>Desayuno para 4</option>
+                    <option>Desayuno para 6</option>
+                    <option>Croissant</option>
+                    <option>Napolitana de chocolate</option>
+                    <option>Roll (sabor a elegir)</option>
+                    <option>Cookies</option>
+                    <option>Bollería para un evento</option>
+                  </optgroup>
+                  <optgroup label="De temporada" data-unidad="unidades">
+                    <option>Roscón de Reyes</option>
+                    <option>Casca de Reis</option>
+                    <option>Buñuelos de calabaza</option>
+                    <option>Mona de Pascua</option>
+                    <option>Panou</option>
+                    <option>Huevo de Pascua</option>
+                    <option>Coca de San Juan</option>
+                    <option>Mazapán de Sant Dionís</option>
+                    <option>Panettone</option>
+                    <option>Tronco de Navidad</option>
+                  </optgroup>
+                  <optgroup label="Otra cosa" data-libre>
+                    <option>Otra cosa</option>
+                  </optgroup>
                 </select>
               </label>
-              <label class="field">
+              <label class="field order-cuantas" data-order-cuantas>
                 <span>Raciones</span>
-                <input type="number" name="raciones" min="2" max="60" value="8" inputmode="numeric" />
+                <input type="number" name="cantidad" min="1" max="200" value="8" inputmode="numeric" />
               </label>
               <button class="order-del" type="button" data-order-del aria-label="Quitar del pedido" hidden>×</button>
+              <p class="order-dias" data-order-dias aria-live="polite" hidden></p>
             </div>
           </div>
           <button class="order-add field-full" type="button" data-order-add hidden>+ Añadir otra cosa</button>
@@ -426,8 +507,8 @@
             <input type="text" name="nombre" autocomplete="given-name" required />
           </label>
           <label class="field field-full">
-            <span>Algo más <small>(opcional)</small></span>
-            <textarea name="notas" rows="2" placeholder="Alergias, un mensaje escrito, velas…"></textarea>
+            <span>Algo más <small data-order-opcional>(opcional)</small></span>
+            <textarea name="notas" rows="2" placeholder="Alergias, rellenos, tamaño, un mensaje escrito…"></textarea>
           </label>
           <button class="btn btn-oro field-full" type="submit">Enviar por WhatsApp</button>
           <p class="order-hint">Se abre WhatsApp con tu encargo ya escrito, para que lo repases antes de enviarlo.</p>
@@ -441,6 +522,7 @@
       <img class="espiga espiga-c" src="assets/v3/trigo.webp" alt="" width="500" height="720" loading="lazy" />
       <h2 class="duo" id="visita-title"><span class="script">dos</span><span class="caps">obradores</span></h2>
       <p class="visita-intro">Los dos en Dénia, a un paseo el uno del otro. Mira cuál está abierto y ven a por tu pan.</p>
+      <p class="visita-aviso" data-aviso hidden></p>
 
       <div class="obradores">
         <article class="obr" data-sede="gandia" aria-labelledby="obr-gandia">
@@ -556,9 +638,9 @@
     <a href="https://www.google.com/maps/search/?api=1&amp;query=Beekery+Obrador+Av.+de+Gandia+25+D%C3%A9nia" target="_blank" rel="noopener">Cómo llegar</a>
   </nav>
 
-  <script defer src="lib/gsap.min.js?v=v3-13"></script>
-  <script defer src="lib/ScrollTrigger.min.js?v=v3-13"></script>
-  <script defer src="lib/manifest.js?v=v3-13"></script>
-  <script defer src="main.js?v=v3-13"></script>
+  <script defer src="lib/gsap.min.js?v=v3-14"></script>
+  <script defer src="lib/ScrollTrigger.min.js?v=v3-14"></script>
+  <script defer src="lib/manifest.js?v=v3-14"></script>
+  <script defer src="main.js?v=v3-14"></script>
 </body>
 </html>
