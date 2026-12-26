@@ -534,6 +534,7 @@ strong { font-weight: 700; }
 .field input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
 .field.is-invalid input, .field.is-invalid select { border-bottom-color: #FFB4A0; }
 .field.is-invalid > span::after { content: " · obligatorio"; color: #FFD2C4; }
+.field.is-invalid > span[data-error]::after { content: " · " attr(data-error); }
 /* Líneas del pedido: producto + raciones, con × para quitarlas */
 .order-lines { display: grid; gap: .5rem; }
 .order-line { display: flex; align-items: end; gap: 1.2rem; }
