@@ -230,12 +230,40 @@
     var form = $("[data-order]");
     if (!form || !data.whatsapp) return;
     var t = new Date();
+    var list = $("[data-order-lines]", form), add = $("[data-order-add]", form);
+    var blank = $("[data-order-line]", list).cloneNode(true);
+    function getLines() { return $$("[data-order-line]", list); }
+    // La × solo aparece cuando hay más de una línea: el pedido nunca queda vacío
+    function syncLines() {
+      var all = getLines();
+      all.forEach(function (line) { $("[data-order-del]", line).hidden = all.length < 2; });
+    }
+    add.hidden = false;
+    add.addEventListener("click", function () {
+      var used = getLines().map(function (line) { return $("select", line).value; });
+      var line = blank.cloneNode(true), sel = $("select", line);
+      // Propone el primer producto que aún no está en el pedido
+      for (var i = 0; i < sel.options.length; i++) {
+        if (used.indexOf(sel.options[i].value) < 0) { sel.selectedIndex = i; break; }
+      }
+      list.appendChild(line);
+      syncLines();
+      sel.focus();
+    });
+    list.addEventListener("click", function (e) {
+      var del = e.target.closest("[data-order-del]");
+      if (!del) return;
+      list.removeChild(del.closest("[data-order-line]"));
+      syncLines();
+      add.focus();
+    });
+
     form.elements.fecha.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var ok = true;
-      ["fecha", "nombre"].forEach(function (name) {
+      ["fecha", "obrador", "nombre"].forEach(function (name) {
         var el = form.elements[name], field = el.closest(".field"), bad = !el.value.trim();
         field.classList.toggle("is-invalid", bad);
         el.setAttribute("aria-invalid", bad ? "true" : "false");
@@ -244,18 +272,19 @@
       if (!ok) return;
 
       var f = form.elements;
-      var fecha = new Date(f.fecha.value + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+      var fecha = new Date(f.fecha.value + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
       var lines = [
-        "Hola Beekery, soy " + f.nombre.value.trim() + ". Me gustaría encargar:",
-        "• " + f.producto.value,
-        "• Para el " + fecha,
-        "• " + (f.raciones.value || "?") + " raciones"
+        "Hola Beekery, soy " + f.nombre.value.trim() + ". Me gustaría encargar:"
       ];
+      getLines().forEach(function (line) {
+        lines.push("• " + $("select", line).value + " · " + ($("input", line).value || "?") + " raciones");
+      });
+      lines.push("• Recogida: " + f.obrador.value + ", el " + fecha);
       if (f.notas.value.trim()) lines.push("• Notas: " + f.notas.value.trim());
       lines.push("¡Gracias!");
       window.open("https://wa.me/" + data.whatsapp + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
     });
-    $$("input", form).forEach(function (el) {
+    $$("input, select", form).forEach(function (el) {
       el.addEventListener("input", function () { el.closest(".field").classList.remove("is-invalid"); el.removeAttribute("aria-invalid"); });
     });
   }
