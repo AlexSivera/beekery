@@ -532,8 +532,32 @@ strong { font-weight: 700; }
 .field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,.55); }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-bottom-color: var(--oro); }
 .field input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
-.field.is-invalid input { border-bottom-color: #FFB4A0; }
+.field.is-invalid input, .field.is-invalid select { border-bottom-color: #FFB4A0; }
 .field.is-invalid > span::after { content: " · obligatorio"; color: #FFD2C4; }
+/* Líneas del pedido: producto + raciones, con × para quitarlas */
+.order-lines { display: grid; gap: .5rem; }
+.order-line { display: flex; align-items: end; gap: 1.2rem; }
+.order-line .field:first-child { flex: 1; min-width: 0; }
+.order-line .field:nth-child(2) { flex: 0 0 6.2rem; }
+.order-line select { text-overflow: ellipsis; }
+.order-line + .order-line .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.order-del {
+  flex: 0 0 2.75rem; height: 3.1rem; margin-left: -.7rem; padding: 0;
+  border: 0; background: transparent; color: #fff; cursor: pointer;
+  font: 400 1.6rem/1 var(--f-body);
+}
+.order-del:hover { color: var(--oro); }
+.order-add {
+  justify-self: start; min-height: 2.75rem; padding: 0;
+  border: 0; background: transparent; color: #fff; cursor: pointer;
+  font: 700 .95rem/1.2 var(--f-body); text-decoration: underline; text-underline-offset: .35em; text-decoration-color: var(--oro);
+}
+.order-add:hover { color: var(--oro); }
+.order-del[hidden], .order-add[hidden] { display: none; }
+@media (max-width: 600px) {
+  .order-line { gap: .8rem; }
+  .order-line .field:nth-child(2) { flex-basis: 5rem; }
+}
 .order .btn { margin-top: .6rem; }
 .band-panel .order-hint { grid-column: 1 / -1; font-size: .88rem; margin: 0; opacity: .8; }
 

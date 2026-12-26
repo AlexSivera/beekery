@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Mrs+Saint+Delafield&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=v3-11" />
+  <link rel="stylesheet" href="styles.css?v=v3-12" />
   <link rel="preload" as="image" href="assets/v3/pan-tabla.webp" />
 
   <script type="application/ld+json">
@@ -393,21 +393,33 @@
         <p class="band-lede">Dinos qué te apetece y para cuándo. El mensaje se prepara solo y te confirmamos por WhatsApp.</p>
 
         <form class="order" data-order novalidate>
-          <label class="field field-full">
-            <span>¿Qué te apetece?</span>
-            <select name="producto">
-              <option>Tarta de queso</option><option>Tiramisú</option><option>Selva negra</option><option>Carrot cake</option>
-              <option>Fresas, mascarpone y pistacho</option><option>Todo chocolate</option><option>Lemon pie</option>
-              <option>Tarta de nuez</option><option>Semifrío (a elegir)</option><option>Tarta de boda o celebración</option><option>Pan para un evento</option><option>Otra cosa (te lo cuento)</option>
-            </select>
-          </label>
+          <div class="order-lines field-full" data-order-lines>
+            <div class="order-line" data-order-line>
+              <label class="field">
+                <span>¿Qué te apetece?</span>
+                <select name="producto">
+                  <option>Tarta de queso</option><option>Tiramisú</option><option>Selva negra</option><option>Carrot cake</option>
+                  <option>Fresas, mascarpone y pistacho</option><option>Todo chocolate</option><option>Lemon pie</option>
+                  <option>Tarta de nuez</option><option>Semifrío (a elegir)</option><option>Tarta de boda o celebración</option><option>Pan para un evento</option><option>Otra cosa (te lo cuento)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Raciones</span>
+                <input type="number" name="raciones" min="2" max="60" value="8" inputmode="numeric" />
+              </label>
+              <button class="order-del" type="button" data-order-del aria-label="Quitar del pedido" hidden>×</button>
+            </div>
+          </div>
+          <button class="order-add field-full" type="button" data-order-add hidden>+ Añadir otra cosa</button>
           <label class="field">
             <span>Para el día</span>
             <input type="date" name="fecha" required />
           </label>
           <label class="field">
-            <span>Raciones</span>
-            <input type="number" name="raciones" min="2" max="60" value="8" inputmode="numeric" />
+            <span>Lo recoges en</span>
+            <select name="obrador" required>
+              <option value="">Elige obrador</option><option>Av. de Gandia</option><option>Madrigueres</option>
+            </select>
           </label>
           <label class="field field-full">
             <span>Tu nombre</span>
@@ -544,9 +556,9 @@
     <a href="https://www.google.com/maps/search/?api=1&amp;query=Beekery+Obrador+Av.+de+Gandia+25+D%C3%A9nia" target="_blank" rel="noopener">Cómo llegar</a>
   </nav>
 
-  <script defer src="lib/gsap.min.js?v=v3-11"></script>
-  <script defer src="lib/ScrollTrigger.min.js?v=v3-11"></script>
-  <script defer src="lib/manifest.js?v=v3-11"></script>
-  <script defer src="main.js?v=v3-11"></script>
+  <script defer src="lib/gsap.min.js?v=v3-12"></script>
+  <script defer src="lib/ScrollTrigger.min.js?v=v3-12"></script>
+  <script defer src="lib/manifest.js?v=v3-12"></script>
+  <script defer src="main.js?v=v3-12"></script>
 </body>
 </html>
