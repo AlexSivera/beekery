@@ -535,6 +535,89 @@ strong { font-weight: 700; }
 .field.is-invalid input, .field.is-invalid select, .field.is-invalid textarea { border-bottom-color: #FFB4A0; }
 .field.is-invalid > span::after { content: " · obligatorio"; color: #FFD2C4; }
 .field.is-invalid > span[data-error]::after { content: " · " attr(data-error); }
+/* Lista abierta de los desplegables, en papel. Donde el navegador no admite
+   base-select se abre la lista del sistema y todo funciona igual. */
+@supports (appearance: base-select) {
+  .field select, .field select::picker(select) { appearance: base-select; }
+  /* Un nombre largo pasa a dos líneas; la cantidad se estira para seguir alineada */
+  .field select { align-items: center; white-space: normal; cursor: pointer; }
+  .order-line .order-cuantas { align-self: stretch; grid-template-rows: auto 1fr; }
+  .order-line + .order-line .order-cuantas { grid-template-rows: 1fr; }
+  .field select::picker-icon { display: none; }
+  .field select:open { border-bottom-color: var(--oro); }
+  .field select::picker(select) {
+    width: anchor-size(width); min-width: 15rem;
+    max-height: min(24rem, 60vh); margin: .5rem 0; padding: .5rem 0;
+    border: 0; border-top: 3px solid var(--oro); border-radius: 0;
+    background: var(--papel); color: var(--tinta);
+    box-shadow: 0 1.2rem 2.6rem -.8rem rgba(23,17,13,.55);
+    overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--caramelo) transparent;
+    opacity: 0; transform: translateY(-.4rem);
+    transition: opacity .18s var(--ease), transform .18s var(--ease), overlay .18s allow-discrete, display .18s allow-discrete;
+  }
+  .order-cual select::picker(select) { min-width: min(21rem, 100vw - 2.5rem); }
+  .field select:open::picker(select) { opacity: 1; transform: none; }
+  @starting-style { .field select:open::picker(select) { opacity: 0; transform: translateY(-.4rem); } }
+  .field select option {
+    display: flex; align-items: center; gap: .8rem;
+    min-height: 2.75rem; margin: 0 1.1rem; padding: .55rem .2rem;
+    border-bottom: 1px solid rgba(43,26,16,.13); border-radius: 0;
+    background: transparent; line-height: 1.25; white-space: normal; cursor: pointer;
+  }
+  .field select option:last-child { border-bottom: 0; }
+  .field select option[value=""] { display: none; }
+  .field select option:hover, .field select option:focus-visible { background: transparent; color: var(--miel); border-bottom-color: var(--miel); outline: none; }
+  .field select option:focus-visible { box-shadow: inset 3px 0 0 var(--oro); padding-left: .8rem; }
+  .field select option:checked { color: var(--cafe); font-weight: 700; }
+  .field select option::checkmark {
+    content: ""; order: 1; flex: none; margin-left: auto;
+    width: .8rem; height: .42rem; border: solid var(--miel); border-width: 0 0 2px 2px;
+    transform: translateY(-.12rem) rotate(-45deg);
+  }
+  @media (prefers-reduced-motion: reduce) { .field select::picker(select) { transition: none; } }
+}
+/* Calendario de los encargos */
+.fecha-btn {
+  width: 100%; min-height: 3.1rem; padding: .75rem 1.6rem .75rem 0;
+  border: 0; border-bottom: 1.5px solid rgba(255,255,255,.55); border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='white' stroke-width='1.4'%3E%3Cpath d='M1.5 3h13v11.5h-13zM1.5 6.5h13M5 .8v3.4M11 .8v3.4'/%3E%3C/svg%3E") no-repeat right .1rem center;
+  color: #fff; font: 500 1.15rem/1.3 var(--f-display); font-variation-settings: "opsz" 6;
+  text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+}
+.fecha-btn:focus-visible, .fecha-btn[aria-expanded="true"] { outline: none; border-bottom-color: var(--oro); }
+.field.is-invalid .fecha-btn { border-bottom-color: #FFB4A0; }
+.cal {
+  position: absolute; inset: auto; margin: 0; width: min(21rem, 100vw - 1rem); padding: .7rem 1rem 1rem;
+  border: 0; border-top: 3px solid var(--oro);
+  background: var(--papel); color: var(--tinta);
+  box-shadow: 0 1.2rem 2.6rem -.8rem rgba(23,17,13,.55);
+  visibility: hidden;
+}
+.cal.is-placed { visibility: visible; animation: cal-in .18s var(--ease); }
+@keyframes cal-in { from { transform: translateY(-.4rem); } }
+.cal-head { display: flex; align-items: center; justify-content: space-between; }
+.band-panel .cal-mes { margin: 0; color: var(--cafe); font: 500 1.35rem/1.2 var(--f-display); font-variation-settings: "opsz" 11; }
+.cal button { border: 0; background: none; color: inherit; cursor: pointer; }
+.cal-head button { width: 2.75rem; height: 2.75rem; padding: 0; }
+.cal-head button::before { content: ""; display: block; width: .6rem; height: .6rem; margin: auto; border: solid var(--miel); border-width: 0 0 2px 2px; transform: translateX(.15rem) rotate(45deg); }
+.cal-head button:last-child::before { transform: translateX(-.15rem) rotate(-135deg); }
+.cal-head button:disabled { visibility: hidden; }
+.cal table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.cal th { padding: .3rem 0 .5rem; border-bottom: 1px solid rgba(43,26,16,.13); color: var(--tinta-2); font: 700 .75rem/1 var(--f-body); text-transform: uppercase; }
+.cal td { padding: 0; text-align: center; }
+.cal td button { position: relative; width: 100%; height: 2.75rem; padding: 0; font: 500 1.08rem/1 var(--f-display); font-variation-settings: "opsz" 6; font-feature-settings: "lnum"; }
+.cal td .is-out { color: var(--tinta-2); }
+.cal td .is-past { color: rgba(43,26,16,.32); cursor: default; }
+.cal td .is-closed { color: rgba(43,26,16,.5); text-decoration: line-through; cursor: not-allowed; }
+.cal td .is-today { font-weight: 700; }
+.cal td .is-horno::after { content: ""; position: absolute; left: 50%; bottom: .3rem; width: .32rem; height: .32rem; margin-left: -.16rem; border-radius: 50%; background: var(--miel); }
+.cal td button:not([aria-disabled]):hover { background: rgba(227,188,108,.32); }
+.cal td[aria-selected="true"] button { background: var(--cafe); color: #fff; }
+.cal td[aria-selected="true"] .is-horno::after { background: var(--oro); }
+.cal button:focus-visible { outline: 2px solid var(--miel); outline-offset: -2px; }
+.band-panel .cal-nota { min-height: 2.6em; margin: .7rem 0 0; color: var(--tinta-2); font-size: .85rem; line-height: 1.3; }
+@media (prefers-reduced-motion: reduce) { .cal.is-placed { animation: none; } }
+
 /* Líneas del pedido: producto + raciones, con × para quitarlas */
 .order-lines { display: grid; gap: .5rem; }
 .order-line { display: grid; grid-template-columns: minmax(0, 1fr) 3.4rem 2.75rem; align-items: end; gap: 1.1rem .4rem; }
