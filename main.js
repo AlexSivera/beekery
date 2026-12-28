@@ -337,10 +337,12 @@
     setupLine(getLines()[0], 0);
 
     form.elements.fecha.min = NOW.date;
+    var fechaBtn = initCalendar();
+    // El control que se ve y recibe el foco: en la fecha, el botón del calendario
+    function control(el) { return el.name === "fecha" && fechaBtn ? fechaBtn : el; }
 
     // Días de cierre según lib/manifest.js: los de cada semana y los especiales
-    function closedDay() {
-      var v = form.elements.fecha.value;
+    function closedDay(v) {
       if (!v || v < form.elements.fecha.min || !data.hours) return "";
       if (hoursOn(v)) return "";
       if (special(v)) return "ese día cerramos";
@@ -356,8 +358,8 @@
       ["fecha", "obrador", "nombre", "notas"].forEach(function (name) {
         var el = form.elements[name], field = el.closest(".field"), bad = (el.required && !el.value.trim()) || (name === "fecha" && !!closed);
         field.classList.toggle("is-invalid", bad);
-        el.setAttribute("aria-invalid", bad ? "true" : "false");
-        if (bad && ok) { el.focus(); ok = false; }
+        control(el).setAttribute("aria-invalid", bad ? "true" : "false");
+        if (bad && ok) { control(el).focus(); ok = false; }
       });
       if (!ok) return;
 
@@ -377,19 +379,133 @@
       window.open("https://wa.me/" + data.whatsapp + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
     });
     $$("input, select, textarea", form).forEach(function (el) {
-      el.addEventListener("input", function () { el.closest(".field").classList.remove("is-invalid"); el.removeAttribute("aria-invalid"); });
+      el.addEventListener("input", function () { el.closest(".field").classList.remove("is-invalid"); control(el).removeAttribute("aria-invalid"); });
     });
     // Avisa al elegir el día, sin esperar a enviar
     function markClosed() {
-      var el = form.elements.fecha, field = el.closest(".field"), closed = closedDay();
+      var el = form.elements.fecha, field = el.closest(".field"), closed = closedDay(el.value);
       if (closed) {
         $("span", field).setAttribute("data-error", closed);
         field.classList.add("is-invalid");
-        el.setAttribute("aria-invalid", "true");
+        control(el).setAttribute("aria-invalid", "true");
       } else $("span", field).removeAttribute("data-error");
       return closed;
     }
     form.elements.fecha.addEventListener("input", function () { markClosed(); syncDays(); });
+
+    /* Calendario propio: tacha los días de cierre y marca los días en que sale
+       del horno el pan elegido. Sin JS o sin popover queda el del navegador. */
+    function initCalendar() {
+      if (!("popover" in HTMLElement.prototype)) return null;
+      var input = form.elements.fecha, title = $("span", input.closest(".field"));
+      var btn = document.createElement("button"), cal = document.createElement("div");
+      var view, cursor; // mes a la vista (AAAA-MM) y día con el foco
+      input.type = "hidden";
+      title.id = "fecha-label";
+      btn.type = "button";
+      btn.id = "fecha-btn";
+      btn.className = "fecha-btn";
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.setAttribute("aria-labelledby", "fecha-label fecha-btn");
+      input.after(btn);
+      cal.className = "cal";
+      cal.popover = "auto";
+      cal.setAttribute("role", "dialog");
+      cal.setAttribute("aria-label", "Elige el día");
+      cal.innerHTML =
+        '<div class="cal-head"><button type="button" data-cal-mes="-1" aria-label="Mes anterior"></button>' +
+        '<p class="cal-mes" aria-live="polite"></p>' +
+        '<button type="button" data-cal-mes="1" aria-label="Mes siguiente"></button></div>' +
+        '<table role="grid"><thead><tr>' + [1, 2, 3, 4, 5, 6, 0].map(function (d) {
+          return '<th scope="col" abbr="' + data.dayNames[d] + '">' + (d === 3 ? "x" : data.dayNames[d].charAt(0)) + "</th>";
+        }).join("") + '</tr></thead><tbody></tbody></table>' +
+        '<p class="cal-nota" aria-live="polite"></p>';
+      form.appendChild(cal);
+      btn.popoverTargetElement = cal;
+
+      function utc(iso) { return new Date(iso + "T12:00:00Z"); }
+      function text(iso, o) { o.timeZone = "UTC"; return utc(iso).toLocaleDateString("es-ES", o).replace(",", ""); }
+      function move(iso, days) { var d = utc(iso); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); }
+      function moveMonth(iso, n) {
+        var d = utc(iso.slice(0, 7) + "-01"), day = +iso.slice(8);
+        d.setUTCMonth(d.getUTCMonth() + n + 1, 0);
+        d.setUTCDate(Math.min(day, d.getUTCDate()));
+        return d.toISOString().slice(0, 10);
+      }
+      function label() { btn.textContent = input.value ? text(input.value, { weekday: "short", day: "numeric", month: "long" }) : "Elige el día"; }
+
+      function draw() {
+        var first = view + "-01", bakes = getLines().map(bakeDays).filter(Boolean), rows = "", marks = false;
+        var iso = move(first, -((utc(first).getUTCDay() + 6) % 7));
+        for (var i = 0; i < 42; i++, iso = move(iso, 1)) {
+          var day = utc(iso).getUTCDay(), past = iso < input.min, closed = !past && !!closedDay(iso), cls = [];
+          var baked = !past && !closed && bakes.length > 0 && bakes.every(function (b) { return b.indexOf(day) >= 0; });
+          if (iso.slice(0, 7) !== view) cls.push("is-out");
+          if (past) cls.push("is-past");
+          if (closed) cls.push("is-closed");
+          if (baked) { cls.push("is-horno"); marks = true; }
+          if (iso === NOW.date) cls.push("is-today");
+          rows += (i % 7 ? "" : "<tr>") + '<td role="gridcell" aria-selected="' + (iso === input.value) + '"><button type="button" data-dia="' + iso + '" class="' + cls.join(" ") + '" tabindex="' + (iso === cursor ? 0 : -1) + '"' +
+            (past || closed ? ' aria-disabled="true"' : "") + ' aria-label="' + text(iso, { weekday: "long", day: "numeric", month: "long" }) + (closed ? ", cerrado" : baked ? ", sale tu pan" : "") + '">' + +iso.slice(8) + "</button></td>" + (i % 7 === 6 ? "</tr>" : "");
+        }
+        $("tbody", cal).innerHTML = rows;
+        $(".cal-mes", cal).textContent = text(first, { month: "long" }) + " " + view.slice(0, 4);
+        $('[data-cal-mes="-1"]', cal).disabled = view <= input.min.slice(0, 7);
+        note(marks ? "Con punto, los días que sale tu pan. Tachados, los que cerramos." : "Tachados, los días que cerramos.");
+      }
+      function note(t) { $(".cal-nota", cal).textContent = t; }
+      function go(iso, focus) {
+        cursor = iso < input.min ? input.min : iso;
+        view = cursor.slice(0, 7);
+        draw();
+        if (focus) $('[data-dia="' + cursor + '"]', cal).focus({ preventScroll: true });
+      }
+      // Debajo del campo; si no cabe, encima; y si tampoco, dentro de la pantalla
+      function place() {
+        var r = btn.getBoundingClientRect(), w = cal.offsetWidth, h = cal.offsetHeight, vw = root.clientWidth, vh = window.innerHeight;
+        var top = r.bottom + 8;
+        if (top + h > vh - 8) top = r.top - 8 - h >= 8 ? r.top - 8 - h : Math.max(8, vh - h - 8);
+        cal.style.top = top + window.scrollY + "px";
+        cal.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + window.scrollX + "px";
+      }
+
+      cal.addEventListener("beforetoggle", function (e) {
+        if (e.newState !== "open") return;
+        var next = nextOpen();
+        go(input.value || (CLOSED_FOR_TODAY && next ? dateIn(next.offset) : NOW.date));
+      });
+      cal.addEventListener("toggle", function (e) {
+        var open = e.newState === "open";
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) place();
+        cal.classList.toggle("is-placed", open);
+        if (open) go(cursor, true); // ya visible: oculto no recibiría el foco
+      });
+      window.addEventListener("resize", function () { if (cal.classList.contains("is-placed")) place(); });
+      cal.addEventListener("click", function (e) {
+        var mes = e.target.closest("[data-cal-mes]"), dia = e.target.closest("[data-dia]");
+        if (mes) go(moveMonth(cursor, +mes.getAttribute("data-cal-mes")));
+        if (!dia) return;
+        var iso = dia.getAttribute("data-dia");
+        if (iso < input.min) return;
+        if (closedDay(iso)) { note(cap(text(iso, { weekday: "long", day: "numeric", month: "long" })) + ": cerramos. Elige otro día."); return; }
+        input.value = iso;
+        label();
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        cal.hidePopover();
+        btn.focus({ preventScroll: true });
+      });
+      cal.addEventListener("keydown", function (e) {
+        if (!e.target.closest("[data-dia]")) return;
+        var dow = (utc(cursor).getUTCDay() + 6) % 7;
+        var to = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -dow, End: 6 - dow }[e.key];
+        if (to !== undefined) { e.preventDefault(); go(move(cursor, to), true); }
+        else if (e.key === "PageUp" || e.key === "PageDown") { e.preventDefault(); go(moveMonth(cursor, e.key === "PageUp" ? -1 : 1), true); }
+      });
+      btn.setAttribute("aria-expanded", "false");
+      label();
+      return btn;
+    }
   }
 
   /* ---------- Apariciones ---------- */
